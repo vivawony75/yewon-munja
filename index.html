@@ -14,97 +14,27 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- 1. 로그인 화면 -->
-  <main id="loginView" class="view login-view" aria-label="관리자 로그인">
-    <section class="login-card">
-      <div class="brand-header">
-        <div class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-            <path d="M8 9h8"></path>
-            <path d="M8 13h5"></path>
-          </svg>
-        </div>
-        <h1 class="brand-title">예원문자시스템</h1>
-        <p class="brand-subtitle">관리자 계정으로 로그인해 주세요</p>
-      </div>
-
-      <form id="loginForm" class="login-form" novalidate>
-        <div class="form-group">
-          <label for="loginId">관리자 아이디</label>
-          <input
-            type="text"
-            id="loginId"
-            name="loginId"
-            placeholder="아이디를 입력하세요"
-            autocomplete="username"
-            required
-          />
-        </div>
-
-        <div class="form-group">
-          <label for="loginPw">비밀번호</label>
-          <div class="password-field">
-            <input
-              type="password"
-              id="loginPw"
-              name="loginPw"
-              placeholder="비밀번호를 입력하세요"
-              autocomplete="current-password"
-              required
-            />
-            <button
-              type="button"
-              id="togglePwBtn"
-              class="icon-btn"
-              aria-label="비밀번호 표시 전환"
-              title="비밀번호 보기/숨기기"
-            >
-              <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <p id="loginError" class="error-message" role="alert" hidden></p>
-
-        <button type="submit" class="btn btn-primary btn-full">로그인</button>
-      </form>
-
-      <p class="login-footnote">
-        관리자 아이디 및 비밀번호 변경은 안티그래비티(Antigravity)에서 시행합니다.
-      </p>
-    </section>
-  </main>
-
-  <!-- 2. 로그인 후 메인 화면 (제목 + 스마트폰 세로 비율 이미지 + 동영상 링크 버튼 한 화면 구성) -->
-  <main id="mainView" class="view main-view" aria-label="예원문자시스템 메인 화면" hidden>
+  <!-- =========================================================
+       1. 사용자 모드 (기본 게시 화면 - 로그인 없이 바로 열람)
+       ========================================================= -->
+  <main id="userView" class="view user-view" aria-label="예원문자시스템 사용자 화면">
     <div class="app-shell">
-      <!-- 상단 유틸리티 바 -->
-      <header class="top-bar">
-        <div class="top-brand">
-          <span class="top-dot" aria-hidden="true"></span>
-          <span class="top-brand-text">예원문자시스템</span>
-        </div>
-        <div class="top-actions">
-          <button type="button" id="openAdminBtn" class="chip-btn chip-btn-admin">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-            </svg>
-            <span>관리자 메뉴</span>
-          </button>
-          <button type="button" id="logoutBtn" class="chip-btn chip-btn-logout" title="로그아웃" aria-label="로그아웃">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-              <polyline points="16 17 21 12 16 7"></polyline>
-              <line x1="21" y1="12" x2="9" y2="12"></line>
-            </svg>
-          </button>
-        </div>
-      </header>
+      <!-- 사용자 화면 한쪽에 따로 배치된 관리자 진입 버튼 -->
+      <div class="corner-bar">
+        <button
+          type="button"
+          id="adminEntryBtn"
+          class="admin-corner-btn"
+          title="관리자 로그인"
+          aria-label="관리자 로그인"
+        >
+          <svg id="adminEntryIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span id="adminEntryLabel">관리자</span>
+        </button>
+      </div>
 
       <!-- 요소 1: 제목 -->
       <section class="title-section">
@@ -131,7 +61,7 @@
             </div>
             <p class="placeholder-ratio">스마트폰 세로 비율 (9:16)</p>
             <p class="placeholder-desc">
-              우측 상단 <strong>관리자 메뉴</strong>에서<br />이미지를 업로드해 주세요
+              등록된 이미지가 아직 없습니다
             </p>
           </div>
         </div>
@@ -156,37 +86,54 @@
     </div>
   </main>
 
-  <!-- 3. 관리자 메뉴 모달 (제목, 이미지 업로드, 동영상 링크 입력 및 저장) -->
-  <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" hidden>
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <div>
-          <h2 id="adminModalTitle" class="modal-title">관리자 메뉴</h2>
-          <p class="modal-subtitle">제목, 세로 이미지, 동영상 링크를 설정하고 저장하세요</p>
+  <!-- =========================================================
+       2. 관리자 모드 (분리된 전용 관리 화면)
+       ========================================================= -->
+  <main id="adminView" class="view admin-view" aria-label="예원문자시스템 관리자 모드" hidden>
+    <div class="admin-shell">
+      <header class="admin-header">
+        <div class="admin-header-left">
+          <span class="mode-badge">관리자 모드</span>
+          <h1 class="admin-title">콘텐츠 관리</h1>
         </div>
-        <button type="button" id="closeAdminBtn" class="close-btn" aria-label="닫기">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
+        <div class="admin-header-actions">
+          <button type="button" id="backToUserBtn" class="chip-btn chip-btn-user">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span>사용자 화면</span>
+          </button>
+          <button type="button" id="logoutBtn" class="chip-btn chip-btn-logout" title="관리자 로그아웃" aria-label="관리자 로그아웃">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>로그아웃</span>
+          </button>
+        </div>
+      </header>
 
-      <form id="adminForm" class="modal-body" novalidate>
+      <form id="adminForm" class="admin-body" novalidate>
+        <p class="admin-desc">
+          아래 내용을 저장하면 사용자 화면에 즉시 게시됩니다.
+        </p>
+
         <!-- 제목 입력 -->
         <div class="form-group">
           <label for="adminTitleInput">제목</label>
           <input
             type="text"
             id="adminTitleInput"
-            placeholder="화면에 표시할 제목을 입력하세요"
+            placeholder="사용자 화면에 표시할 제목을 입력하세요"
             maxlength="60"
             required
           />
           <span class="field-hint">한 화면에 깔끔하게 보이도록 1~2줄 이내로 입력해 주세요.</span>
         </div>
 
-        <!-- 이미지 업로드 -->
+        <!-- 스마트폰 세로 이미지 업로드 -->
         <div class="form-group">
           <label for="adminImageInput">스마트폰 세로 이미지 업로드</label>
           <div class="upload-layout">
@@ -232,11 +179,88 @@
 
         <p id="adminError" class="error-message" role="alert" hidden></p>
 
-        <div class="modal-footer">
+        <div class="admin-footer">
           <button type="button" id="cancelAdminBtn" class="btn btn-secondary">취소</button>
-          <button type="submit" id="saveAdminBtn" class="btn btn-primary">저장하기</button>
+          <button type="submit" id="saveAdminBtn" class="btn btn-primary">저장하고 게시하기</button>
         </div>
+
+        <p class="admin-footnote">
+          관리자 아이디 및 비밀번호 변경은 안티그래비티(Antigravity)에서 시행합니다.
+        </p>
       </form>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       3. 관리자 로그인 모달 (사용자 화면 구석의 관리자 버튼 클릭 시 표시)
+       ========================================================= -->
+  <div id="adminLoginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle" hidden>
+    <div class="login-card modal-login-card">
+      <button type="button" id="closeLoginModalBtn" class="close-btn modal-close-corner" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="brand-header">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h2 id="loginModalTitle" class="brand-title">관리자 로그인</h2>
+        <p class="brand-subtitle">콘텐츠 수정을 위해 관리자 계정으로 로그인하세요</p>
+      </div>
+
+      <form id="loginForm" class="login-form" novalidate>
+        <div class="form-group">
+          <label for="loginId">관리자 아이디</label>
+          <input
+            type="text"
+            id="loginId"
+            name="loginId"
+            placeholder="아이디를 입력하세요"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="loginPw">비밀번호</label>
+          <div class="password-field">
+            <input
+              type="password"
+              id="loginPw"
+              name="loginPw"
+              placeholder="비밀번호를 입력하세요"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              id="togglePwBtn"
+              class="icon-btn"
+              aria-label="비밀번호 표시 전환"
+              title="비밀번호 보기/숨기기"
+            >
+              <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p id="loginError" class="error-message" role="alert" hidden></p>
+
+        <button type="submit" class="btn btn-primary btn-full">관리자 모드 입장</button>
+      </form>
+
+      <p class="login-footnote">
+        아이디 및 비밀번호 변경은 안티그래비티(Antigravity)에서 시행합니다.
+      </p>
     </div>
   </div>
 

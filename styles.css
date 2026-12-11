@@ -11,8 +11,6 @@
   --primary: #2563eb;
   --primary-dark: #1d4ed8;
   --primary-soft: #eff6ff;
-  --video-start: #1e293b;
-  --video-end: #0f172a;
   --danger: #dc2626;
   --danger-bg: #fef2f2;
   --shadow-card: 0 20px 50px rgba(15, 23, 42, 0.1);
@@ -52,7 +50,7 @@ input {
 }
 
 /* =========================================================
-   Views
+   Common Views & Buttons
    ========================================================= */
 .view {
   width: 100%;
@@ -62,160 +60,6 @@ input {
   justify-content: center;
 }
 
-/* =========================================================
-   1. Login View
-   ========================================================= */
-.login-view {
-  padding: 20px;
-  overflow-y: auto;
-}
-
-.login-card {
-  width: 100%;
-  max-width: 400px;
-  background: var(--surface);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  border-radius: 26px;
-  padding: 36px 28px 28px;
-  box-shadow: var(--shadow-card);
-}
-
-.brand-header {
-  text-align: center;
-  margin-bottom: 28px;
-}
-
-.brand-icon {
-  width: 56px;
-  height: 56px;
-  margin: 0 auto 14px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
-}
-
-.brand-icon svg {
-  width: 28px;
-  height: 28px;
-}
-
-.brand-title {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  color: var(--text-primary);
-}
-
-.brand-subtitle {
-  margin: 8px 0 0;
-  font-size: 0.92rem;
-  color: var(--text-secondary);
-}
-
-.login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.form-group label {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.form-group input[type="text"],
-.form-group input[type="password"],
-.form-group input[type="url"] {
-  width: 100%;
-  height: 46px;
-  padding: 0 14px;
-  border: 1.5px solid var(--border);
-  border-radius: 12px;
-  font-size: 0.95rem;
-  color: var(--text-primary);
-  background: var(--surface-subtle);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
-}
-
-.form-group input:focus {
-  outline: none;
-  border-color: var(--primary);
-  background: var(--surface);
-  box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.14);
-}
-
-.password-field {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.password-field input {
-  padding-right: 44px;
-}
-
-.icon-btn {
-  position: absolute;
-  right: 6px;
-  width: 34px;
-  height: 34px;
-  border: none;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--text-secondary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.icon-btn:hover {
-  background: rgba(15, 23, 42, 0.06);
-  color: var(--text-primary);
-}
-
-.icon-btn svg {
-  width: 18px;
-  height: 18px;
-}
-
-.error-message {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--danger-bg);
-  color: var(--danger);
-  font-size: 0.84rem;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.login-footnote {
-  margin: 22px 0 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
-  text-align: center;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  line-height: 1.45;
-}
-
-/* =========================================================
-   Buttons
-   ========================================================= */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -233,6 +77,11 @@ input {
 
 .btn:active {
   transform: scale(0.985);
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .btn-full {
@@ -278,10 +127,59 @@ input {
   background: var(--surface-subtle);
 }
 
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.form-group input[type="text"],
+.form-group input[type="password"],
+.form-group input[type="url"] {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  background: var(--surface-subtle);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.14);
+}
+
+.field-hint {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.error-message {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 /* =========================================================
-   2. Main Single-Screen View (100dvh, No Scroll)
+   1. User Mode (Default Published View - 100dvh Single Screen)
    ========================================================= */
-.main-view {
+.user-view {
   padding: 12px;
 }
 
@@ -295,104 +193,64 @@ input {
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
-  padding: 14px 18px 18px;
-  gap: 12px;
+  padding: 12px 18px 18px;
+  gap: 10px;
   overflow: hidden;
+  position: relative;
 }
 
-/* Top bar */
-.top-bar {
+/* Discreet Admin Login Entry tucked in one corner */
+.corner-bar {
   flex-shrink: 0;
   display: flex;
+  justify-content: flex-end;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  min-height: 26px;
 }
 
-.top-brand {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-}
-
-.top-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
-  flex-shrink: 0;
-}
-
-.top-brand-text {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-  letter-spacing: -0.01em;
-}
-
-.top-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.chip-btn {
+.admin-corner-btn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: 32px;
-  padding: 0 11px;
+  gap: 4px;
+  height: 26px;
+  padding: 0 9px;
   border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-subtle);
-  color: var(--text-primary);
-  font-size: 0.78rem;
-  font-weight: 700;
+  border: 1px solid transparent;
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
-.chip-btn svg {
-  width: 14px;
-  height: 14px;
+.admin-corner-btn svg {
+  width: 12px;
+  height: 12px;
 }
 
-.chip-btn-admin {
-  border-color: rgba(37, 99, 235, 0.25);
-  background: var(--primary-soft);
+.admin-corner-btn:hover {
+  background: rgba(37, 99, 235, 0.09);
+  border-color: rgba(37, 99, 235, 0.22);
   color: var(--primary-dark);
 }
 
-.chip-btn-admin:hover {
-  background: #dbeafe;
-  border-color: rgba(37, 99, 235, 0.42);
-}
-
-.chip-btn-logout {
-  width: 32px;
-  padding: 0;
-  color: var(--text-secondary);
-}
-
-.chip-btn-logout:hover {
-  background: #fee2e2;
-  border-color: #fecaca;
-  color: var(--danger);
+.admin-corner-btn.is-authenticated {
+  background: var(--primary-soft);
+  border-color: rgba(37, 99, 235, 0.24);
+  color: var(--primary-dark);
 }
 
 /* Element 1: Title */
 .title-section {
   flex-shrink: 0;
   text-align: center;
-  padding: 2px 6px 0;
+  padding: 0 6px;
 }
 
 .content-title {
   margin: 0;
-  font-size: clamp(1.12rem, 2.5vh, 1.42rem);
+  font-size: clamp(1.15rem, 2.6vh, 1.46rem);
   font-weight: 800;
   line-height: 1.3;
   letter-spacing: -0.025em;
@@ -417,7 +275,6 @@ input {
 }
 
 .portrait-frame {
-  /* Exact 9:16 smartphone portrait ratio guaranteed to fit inside stage */
   width: min(100cqw, calc(100cqh * 9 / 16));
   height: min(100cqh, calc(100cqw * 16 / 9));
   aspect-ratio: 9 / 16;
@@ -541,92 +398,108 @@ input {
 }
 
 /* =========================================================
-   3. Admin Modal
+   2. Admin Mode (Dedicated Separated Screen)
    ========================================================= */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.52);
-  backdrop-filter: blur(5px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.admin-view {
   padding: 16px;
-  z-index: 100;
+  overflow-y: auto;
 }
 
-.modal-sheet {
+.admin-shell {
   width: 100%;
-  max-width: 480px;
-  max-height: 92dvh;
+  max-width: 500px;
+  max-height: 100%;
   background: var(--surface);
-  border-radius: 24px;
-  box-shadow: 0 28px 64px rgba(15, 23, 42, 0.25);
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes modalIn {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.modal-header {
-  padding: 20px 22px 16px;
+.admin-header {
+  padding: 18px 22px;
   border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.modal-title {
-  margin: 0;
-  font-size: 1.18rem;
-  font-weight: 800;
-  color: var(--text-primary);
-}
-
-.modal-subtitle {
-  margin: 4px 0 0;
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-}
-
-.close-btn {
-  width: 34px;
-  height: 34px;
-  border: none;
-  border-radius: 10px;
-  background: #f1f5f9;
-  color: var(--text-secondary);
+  background: var(--surface-subtle);
   display: flex;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
+  justify-content: space-between;
+  gap: 12px;
   flex-shrink: 0;
-  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.close-btn:hover {
-  background: #e2e8f0;
+.admin-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mode-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.admin-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
 }
 
-.close-btn svg {
-  width: 18px;
-  height: 18px;
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.modal-body {
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.chip-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.chip-btn-user:hover {
+  background: var(--primary-soft);
+  border-color: rgba(37, 99, 235, 0.35);
+  color: var(--primary-dark);
+}
+
+.chip-btn-logout {
+  color: var(--text-secondary);
+}
+
+.chip-btn-logout:hover {
+  background: #fee2e2;
+  border-color: #fecaca;
+  color: var(--danger);
+}
+
+.admin-body {
   padding: 20px 22px 22px;
   overflow-y: auto;
   display: flex;
@@ -634,9 +507,14 @@ input {
   gap: 18px;
 }
 
-.field-hint {
-  font-size: 0.76rem;
-  color: var(--text-muted);
+.admin-desc {
+  margin: 0;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 0.84rem;
+  font-weight: 600;
 }
 
 /* Upload block */
@@ -762,14 +640,185 @@ input {
   min-width: 0;
 }
 
-.modal-footer {
+.admin-footer {
   display: flex;
   gap: 10px;
-  padding-top: 6px;
+  padding-top: 4px;
 }
 
-.modal-footer .btn {
-  flex: 1;
+.admin-footer .btn-secondary {
+  flex: 0.8;
+}
+
+.admin-footer .btn-primary {
+  flex: 1.5;
+}
+
+.admin-footnote {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   3. Admin Login Modal
+   ========================================================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+  overflow-y: auto;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 390px;
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 24px;
+  padding: 32px 26px 24px;
+  box-shadow: 0 28px 64px rgba(15, 23, 42, 0.25);
+  position: relative;
+  animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.close-btn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.close-btn:hover {
+  background: #e2e8f0;
+  color: var(--text-primary);
+}
+
+.close-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.modal-close-corner {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.brand-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.brand-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.26);
+}
+
+.brand-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.brand-subtitle {
+  margin: 6px 0 0;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.password-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-field input {
+  padding-right: 44px;
+}
+
+.icon-btn {
+  position: absolute;
+  right: 6px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.icon-btn:hover {
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--text-primary);
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.login-footnote {
+  margin: 20px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.45;
 }
 
 /* =========================================================
@@ -808,16 +857,22 @@ input {
    Mobile Fullscreen Adaptation
    ========================================================= */
 @media (max-width: 520px) {
-  .main-view {
+  .user-view,
+  .admin-view {
     padding: 0;
   }
 
-  .app-shell {
+  .app-shell,
+  .admin-shell {
     max-width: 100%;
     height: 100%;
+    max-height: 100%;
     border-radius: 0;
     border: none;
     box-shadow: none;
-    padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  }
+
+  .app-shell {
+    padding: max(10px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
   }
 }
