@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>예원문자시스템</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link
+    rel="stylesheet"
+    as="style"
+    crossorigin
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 1. 로그인 화면 -->
+  <main id="loginView" class="view login-view" aria-label="관리자 로그인">
+    <section class="login-card">
+      <div class="brand-header">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            <path d="M8 9h8"></path>
+            <path d="M8 13h5"></path>
+          </svg>
+        </div>
+        <h1 class="brand-title">예원문자시스템</h1>
+        <p class="brand-subtitle">관리자 계정으로 로그인해 주세요</p>
+      </div>
+
+      <form id="loginForm" class="login-form" novalidate>
+        <div class="form-group">
+          <label for="loginId">관리자 아이디</label>
+          <input
+            type="text"
+            id="loginId"
+            name="loginId"
+            placeholder="아이디를 입력하세요"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="loginPw">비밀번호</label>
+          <div class="password-field">
+            <input
+              type="password"
+              id="loginPw"
+              name="loginPw"
+              placeholder="비밀번호를 입력하세요"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              id="togglePwBtn"
+              class="icon-btn"
+              aria-label="비밀번호 표시 전환"
+              title="비밀번호 보기/숨기기"
+            >
+              <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p id="loginError" class="error-message" role="alert" hidden></p>
+
+        <button type="submit" class="btn btn-primary btn-full">로그인</button>
+      </form>
+
+      <p class="login-footnote">
+        관리자 아이디 및 비밀번호 변경은 안티그래비티(Antigravity)에서 시행합니다.
+      </p>
+    </section>
+  </main>
+
+  <!-- 2. 로그인 후 메인 화면 (제목 + 스마트폰 세로 비율 이미지 + 동영상 링크 버튼 한 화면 구성) -->
+  <main id="mainView" class="view main-view" aria-label="예원문자시스템 메인 화면" hidden>
+    <div class="app-shell">
+      <!-- 상단 유틸리티 바 -->
+      <header class="top-bar">
+        <div class="top-brand">
+          <span class="top-dot" aria-hidden="true"></span>
+          <span class="top-brand-text">예원문자시스템</span>
+        </div>
+        <div class="top-actions">
+          <button type="button" id="openAdminBtn" class="chip-btn chip-btn-admin">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>관리자 메뉴</span>
+          </button>
+          <button type="button" id="logoutBtn" class="chip-btn chip-btn-logout" title="로그아웃" aria-label="로그아웃">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 요소 1: 제목 -->
+      <section class="title-section">
+        <h1 id="displayTitle" class="content-title">예원문자시스템 안내</h1>
+      </section>
+
+      <!-- 요소 2: 스마트폰 세로 비율(9:16) 이미지 -->
+      <section class="portrait-stage" aria-label="대표 이미지">
+        <div class="portrait-frame">
+          <img
+            id="displayImage"
+            class="portrait-image"
+            alt="등록된 안내 이미지"
+            hidden
+          />
+          <div id="imagePlaceholder" class="portrait-placeholder">
+            <div class="placeholder-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <circle cx="12" cy="10" r="2.2"></circle>
+                <path d="M5 17l3.5-3.5a1.5 1.5 0 0 1 2.12 0L14 17"></path>
+                <path d="M12.5 15.5l1.5-1.5a1.5 1.5 0 0 1 2.12 0L19 17"></path>
+              </svg>
+            </div>
+            <p class="placeholder-ratio">스마트폰 세로 비율 (9:16)</p>
+            <p class="placeholder-desc">
+              우측 상단 <strong>관리자 메뉴</strong>에서<br />이미지를 업로드해 주세요
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 요소 3: 동영상 링크 버튼 -->
+      <section class="action-section">
+        <button type="button" id="videoLinkBtn" class="btn btn-video btn-full">
+          <span class="play-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="8 5 19 12 8 19 8 5"></polygon>
+            </svg>
+          </span>
+          <span id="videoBtnText" class="video-btn-label">동영상 보러가기</span>
+          <svg class="external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <!-- 3. 관리자 메뉴 모달 (제목, 이미지 업로드, 동영상 링크 입력 및 저장) -->
+  <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="adminModalTitle" class="modal-title">관리자 메뉴</h2>
+          <p class="modal-subtitle">제목, 세로 이미지, 동영상 링크를 설정하고 저장하세요</p>
+        </div>
+        <button type="button" id="closeAdminBtn" class="close-btn" aria-label="닫기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="adminForm" class="modal-body" novalidate>
+        <!-- 제목 입력 -->
+        <div class="form-group">
+          <label for="adminTitleInput">제목</label>
+          <input
+            type="text"
+            id="adminTitleInput"
+            placeholder="화면에 표시할 제목을 입력하세요"
+            maxlength="60"
+            required
+          />
+          <span class="field-hint">한 화면에 깔끔하게 보이도록 1~2줄 이내로 입력해 주세요.</span>
+        </div>
+
+        <!-- 이미지 업로드 -->
+        <div class="form-group">
+          <label for="adminImageInput">스마트폰 세로 이미지 업로드</label>
+          <div class="upload-layout">
+            <div class="preview-mini-frame">
+              <img id="adminImagePreview" alt="이미지 미리보기" hidden />
+              <span id="adminPreviewEmpty" class="preview-empty-text">9:16<br />미리보기</span>
+            </div>
+
+            <div class="upload-controls">
+              <label for="adminImageInput" id="dropZone" class="upload-dropzone">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span class="dropzone-main">이미지 파일 선택 또는 끌어다 놓기</span>
+                <span class="dropzone-sub">JPG, PNG, WEBP · 스마트폰 세로 비율(9:16) 권장</span>
+              </label>
+              <input type="file" id="adminImageInput" accept="image/*" hidden />
+
+              <div class="upload-meta">
+                <span id="selectedFileName" class="file-name-text">선택된 이미지 없음</span>
+                <button type="button" id="removeImageBtn" class="text-danger-btn" hidden>이미지 삭제</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 동영상 링크 입력 -->
+        <div class="form-group">
+          <label for="adminVideoInput">동영상 링크 (URL)</label>
+          <div class="url-input-row">
+            <input
+              type="url"
+              id="adminVideoInput"
+              placeholder="https://www.youtube.com/watch?v=..."
+              inputmode="url"
+            />
+            <button type="button" id="testVideoUrlBtn" class="btn btn-outline btn-sm">열어보기</button>
+          </div>
+          <span class="field-hint">유튜브, 비메오 등 이동할 동영상 페이지 주소를 입력하세요.</span>
+        </div>
+
+        <p id="adminError" class="error-message" role="alert" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelAdminBtn" class="btn btn-secondary">취소</button>
+          <button type="submit" id="saveAdminBtn" class="btn btn-primary">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
