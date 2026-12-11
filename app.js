@@ -12,7 +12,10 @@
     },
   };
 
-  const SESSION_KEY = "yewon_sms_admin_logged_in";
+  const IS_LOCAL_FILE = window.location.protocol === "file:";
+  const API_ENDPOINT = "/api/content";
+
+  const SESSION_KEY = "yewon_sms_admin_session_v2";
   const STORAGE_KEY = "yewon_sms_content_v1";
   const DB_NAME = "YewonMessageSystemDB";
   const DB_VERSION = 1;
@@ -64,21 +67,23 @@
   const toastEl = document.getElementById("toast");
 
   // App State
-  let isAdminAuthenticated = false;
+  let adminSession = null; // { id, pw }
+  let isCloudConfigured = !IS_LOCAL_FILE;
   let currentContent = {
     title: CONFIG.defaults.title,
-    imageDataUrl: CONFIG.defaults.imageDataUrl,
+    imageUrl: CONFIG.defaults.imageDataUrl || "",
     imageName: "",
     videoUrl: CONFIG.defaults.videoUrl,
   };
 
   // Draft state inside Admin Mode
-  let draftImageDataUrl = "";
+  let draftImageAction = "keep"; // "keep" | "upload" | "remove"
+  let draftImageSrc = "";
   let draftImageName = "";
   let toastTimer = null;
 
   /* =========================================================
-     Storage Layer (IndexedDB with localStorage Fallback)
+     Local Fallback Storage (file:// 미리보기 전용)
      ========================================================= */
   function openDatabase() {
     return new Promise((resolve, reject) => {
@@ -102,9 +107,8 @@
     });
   }
 
-  async function saveContentToStorage(data) {
+  async function saveToLocalFallback(data) {
     let saved = false;
-
     try {
       const db = await openDatabase();
       await new Promise((resolve, reject) => {
@@ -115,23 +119,19 @@
       });
       db.close();
       saved = true;
-    } catch (_) {
-      // Fallback handled below
-    }
+    } catch (_) {}
 
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       saved = true;
-    } catch (_) {
-      // IndexedDB holds large images even if localStorage quota is exceeded
-    }
+    } catch (_) {}
 
     if (!saved) {
-      throw new Error("브라우저 저장소에 데이터를 저장하지 못했습니다.");
+      throw new Error("로컬 저장소에 데이터를 저장하지 못했습니다.");
     }
   }
 
-  async function loadContentFromStorage() {
+  async function loadFromLocalFallback() {
     try {
       const db = await openDatabase();
       const result = await new Promise((resolve, reject) => {
@@ -144,20 +144,52 @@
       if (result && typeof result === "object") {
         return result;
       }
-    } catch (_) {
-      // Fallback to localStorage
-    }
+    } catch (_) {}
 
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        return JSON.parse(raw);
-      }
-    } catch (_) {
-      // Ignore storage errors
-    }
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
 
     return null;
+  }
+
+  /* =========================================================
+     Cloud API Layer (Vercel Functions + Vercel Blob)
+     ========================================================= */
+  async function fetchCloudContent() {
+    const res = await fetch(API_ENDPOINT, {
+      method: "GET",
+      cache: "no-store",
+    });
+
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      throw new Error((data && data.error) || "서버에서 데이터를 불러오지 못했습니다.");
+    }
+
+    isCloudConfigured = Boolean(data && data.configured);
+    return data && data.content ? data.content : null;
+  }
+
+  async function saveCloudContent(payload) {
+    const res = await fetch(API_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      throw new Error(
+        (data && data.error) || `저장에 실패했습니다. (HTTP ${res.status})`
+      );
+    }
+
+    isCloudConfigured = true;
+    return data.content;
   }
 
   /* =========================================================
@@ -171,7 +203,7 @@
     toastEl.hidden = false;
     toastTimer = setTimeout(() => {
       toastEl.hidden = true;
-    }, 2600);
+    }, 2800);
   }
 
   function normalizeVideoUrl(raw) {
@@ -210,8 +242,9 @@
         const img = new Image();
         img.onerror = () => reject(new Error("올바른 이미지 파일이 아닙니다."));
         img.onload = () => {
-          const MAX_WIDTH = 1440;
-          const MAX_HEIGHT = 2560;
+          // 스마트폰 고화질(FHD 세로 1080x1920) 기준 최적화 (빠른 로딩 + 서버 용량 제한 준수)
+          const MAX_WIDTH = 1080;
+          const MAX_HEIGHT = 1920;
           let targetW = img.naturalWidth;
           let targetH = img.naturalHeight;
 
@@ -224,7 +257,8 @@
           if (
             targetW === img.naturalWidth &&
             targetH === img.naturalHeight &&
-            file.size <= 600 * 1024
+            file.size <= 800 * 1024 &&
+            /^image\/(jpeg|png|webp)$/i.test(file.type)
           ) {
             resolve(originalDataUrl);
             return;
@@ -235,13 +269,14 @@
             canvas.width = targetW;
             canvas.height = targetH;
             const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, targetW, targetH);
             ctx.drawImage(img, 0, 0, targetW, targetH);
 
-            const outputType = file.type === "image/png" ? "image/png" : "image/jpeg";
-            const compressed =
-              outputType === "image/png"
-                ? canvas.toDataURL("image/png")
-                : canvas.toDataURL("image/jpeg", 0.88);
+            let compressed = canvas.toDataURL("image/jpeg", 0.86);
+            if (compressed.length > 2.8 * 1024 * 1024) {
+              compressed = canvas.toDataURL("image/jpeg", 0.72);
+            }
             resolve(compressed);
           } catch (_) {
             resolve(originalDataUrl);
@@ -256,14 +291,18 @@
   /* =========================================================
      Rendering & Mode Switching
      ========================================================= */
+  function isAdminAuthenticated() {
+    return Boolean(adminSession && adminSession.id && adminSession.pw);
+  }
+
   function renderUserView() {
     // 1. 제목
     const titleText = (currentContent.title || "").trim() || CONFIG.defaults.title;
     displayTitle.textContent = titleText;
 
     // 2. 스마트폰 세로 비율 이미지
-    if (currentContent.imageDataUrl) {
-      displayImage.src = currentContent.imageDataUrl;
+    if (currentContent.imageUrl) {
+      displayImage.src = currentContent.imageUrl;
       displayImage.alt = titleText;
       displayImage.hidden = false;
       imagePlaceholder.hidden = true;
@@ -283,21 +322,22 @@
       : "동영상 링크 준비 중";
 
     // 구석의 관리자 진입 버튼 상태 반영
-    adminEntryBtn.classList.toggle("is-authenticated", isAdminAuthenticated);
-    adminEntryLabel.textContent = isAdminAuthenticated ? "관리자 모드" : "관리자";
-    adminEntryBtn.title = isAdminAuthenticated ? "관리자 모드로 이동" : "관리자 로그인";
+    const authed = isAdminAuthenticated();
+    adminEntryBtn.classList.toggle("is-authenticated", authed);
+    adminEntryLabel.textContent = authed ? "관리자 모드" : "관리자";
+    adminEntryBtn.title = authed ? "관리자 모드로 이동" : "관리자 로그인";
     adminEntryBtn.setAttribute(
       "aria-label",
-      isAdminAuthenticated ? "관리자 모드로 이동" : "관리자 로그인"
+      authed ? "관리자 모드로 이동" : "관리자 로그인"
     );
-    adminEntryIcon.innerHTML = isAdminAuthenticated
+    adminEntryIcon.innerHTML = authed
       ? '<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>'
       : '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>';
   }
 
   function renderAdminPreview() {
-    if (draftImageDataUrl) {
-      adminImagePreview.src = draftImageDataUrl;
+    if (draftImageSrc) {
+      adminImagePreview.src = draftImageSrc;
       adminImagePreview.hidden = false;
       adminPreviewEmpty.hidden = true;
       selectedFileName.textContent = draftImageName || "등록된 이미지";
@@ -318,17 +358,26 @@
   }
 
   function showAdminMode() {
-    if (!isAdminAuthenticated) {
+    if (!isAdminAuthenticated()) {
       openLoginModal();
       return;
     }
 
     adminTitleInput.value = currentContent.title || "";
     adminVideoInput.value = currentContent.videoUrl || "";
-    draftImageDataUrl = currentContent.imageDataUrl || "";
-    draftImageName = currentContent.imageName || (draftImageDataUrl ? "저장된 이미지" : "");
+    draftImageAction = "keep";
+    draftImageSrc = currentContent.imageUrl || "";
+    draftImageName = currentContent.imageName || (draftImageSrc ? "게시된 이미지" : "");
     adminImageInput.value = "";
-    adminError.hidden = true;
+
+    if (!IS_LOCAL_FILE && !isCloudConfigured) {
+      adminError.textContent =
+        "Vercel Blob 저장소가 아직 연결되지 않았습니다. Vercel 대시보드 → Storage → Blob (Public) 생성·연결 후 재배포해야 다른 기기에서도 보입니다.";
+      adminError.hidden = false;
+    } else {
+      adminError.hidden = true;
+    }
+
     renderAdminPreview();
 
     userView.hidden = true;
@@ -354,11 +403,11 @@
     loginError.hidden = true;
   }
 
-  function setAdminSession(authenticated) {
-    isAdminAuthenticated = authenticated;
+  function setAdminSession(session) {
+    adminSession = session;
     try {
-      if (authenticated) {
-        window.sessionStorage.setItem(SESSION_KEY, "1");
+      if (session) {
+        window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
       } else {
         window.sessionStorage.removeItem(SESSION_KEY);
       }
@@ -370,7 +419,8 @@
     adminError.hidden = true;
     try {
       const dataUrl = await processImageFile(file);
-      draftImageDataUrl = dataUrl;
+      draftImageAction = "upload";
+      draftImageSrc = dataUrl;
       draftImageName = file.name;
       renderAdminPreview();
     } catch (err) {
@@ -382,16 +432,14 @@
   /* =========================================================
      Event Listeners
      ========================================================= */
-  // 사용자 화면 구석의 관리자 버튼 클릭
   adminEntryBtn.addEventListener("click", () => {
-    if (isAdminAuthenticated) {
+    if (isAdminAuthenticated()) {
       showAdminMode();
     } else {
       openLoginModal();
     }
   });
 
-  // 로그인 모달 닫기
   closeLoginModalBtn.addEventListener("click", closeLoginModal);
   adminLoginModal.addEventListener("click", (e) => {
     if (e.target === adminLoginModal) {
@@ -405,7 +453,6 @@
     }
   });
 
-  // 비밀번호 보기/숨기기
   togglePwBtn.addEventListener("click", () => {
     const isHidden = loginPwInput.type === "password";
     loginPwInput.type = isHidden ? "text" : "password";
@@ -414,7 +461,6 @@
       : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
   });
 
-  // 관리자 로그인 제출
   loginForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const enteredId = loginIdInput.value.trim();
@@ -427,7 +473,7 @@
     }
 
     if (enteredId === CONFIG.adminId && enteredPw === CONFIG.adminPw) {
-      setAdminSession(true);
+      setAdminSession({ id: enteredId, pw: enteredPw });
       closeLoginModal();
       showAdminMode();
       showToast("관리자 모드로 전환되었습니다.");
@@ -438,7 +484,6 @@
     }
   });
 
-  // 사용자 모드에서 동영상 링크 버튼 클릭
   videoLinkBtn.addEventListener("click", () => {
     if (!currentContent.videoUrl) {
       showToast("등록된 동영상 링크가 아직 없습니다.");
@@ -447,24 +492,20 @@
     window.open(currentContent.videoUrl, "_blank", "noopener,noreferrer");
   });
 
-  // 관리자 모드 -> 사용자 화면으로 돌아가기
   backToUserBtn.addEventListener("click", showUserMode);
   cancelAdminBtn.addEventListener("click", showUserMode);
 
-  // 관리자 로그아웃 -> 사용자 모드로 복귀
   logoutBtn.addEventListener("click", () => {
-    setAdminSession(false);
+    setAdminSession(null);
     showUserMode();
     showToast("관리자 로그아웃되었습니다.");
   });
 
-  // 이미지 파일 선택
   adminImageInput.addEventListener("change", (e) => {
     const file = e.target.files && e.target.files[0];
     handleSelectedFile(file);
   });
 
-  // 드래그 앤 드롭 업로드
   ["dragenter", "dragover"].forEach((evt) => {
     dropZone.addEventListener(evt, (e) => {
       e.preventDefault();
@@ -486,15 +527,14 @@
     handleSelectedFile(file);
   });
 
-  // 이미지 삭제
   removeImageBtn.addEventListener("click", () => {
-    draftImageDataUrl = "";
+    draftImageAction = "remove";
+    draftImageSrc = "";
     draftImageName = "";
     adminImageInput.value = "";
     renderAdminPreview();
   });
 
-  // 동영상 링크 미리 열어보기
   testVideoUrlBtn.addEventListener("click", () => {
     const rawUrl = adminVideoInput.value.trim();
     if (!rawUrl) {
@@ -539,22 +579,45 @@
       }
     }
 
-    const nextContent = {
-      title,
-      imageDataUrl: draftImageDataUrl,
-      imageName: draftImageName,
-      videoUrl: normalizedVideoUrl,
-      updatedAt: new Date().toISOString(),
-    };
-
     saveAdminBtn.disabled = true;
     saveAdminBtn.textContent = "저장 중...";
 
     try {
-      await saveContentToStorage(nextContent);
-      currentContent = nextContent;
-      showUserMode();
-      showToast("저장되었습니다. 사용자 화면에 게시되었습니다.");
+      if (IS_LOCAL_FILE) {
+        // PC에서 index.html을 직접 열었을 때의 로컬 테스트 모드
+        const localNext = {
+          title,
+          imageUrl: draftImageSrc,
+          imageName: draftImageName,
+          videoUrl: normalizedVideoUrl,
+          updatedAt: new Date().toISOString(),
+        };
+        await saveToLocalFallback(localNext);
+        currentContent = localNext;
+        showUserMode();
+        showToast("로컬 미리보기에 저장되었습니다. (온라인 게시 시 모든 기기에 반영됩니다)");
+      } else {
+        // Vercel 배포 환경: Vercel Blob에 저장하여 모든 기기에서 즉시 조회 가능
+        const saved = await saveCloudContent({
+          adminId: adminSession.id,
+          adminPw: adminSession.pw,
+          title,
+          videoUrl: normalizedVideoUrl,
+          imageAction: draftImageAction,
+          imageDataUrl: draftImageAction === "upload" ? draftImageSrc : "",
+          imageName: draftImageName,
+        });
+
+        currentContent = {
+          title: saved.title || CONFIG.defaults.title,
+          imageUrl: saved.imageUrl || "",
+          imageName: saved.imageName || "",
+          videoUrl: saved.videoUrl || "",
+        };
+
+        showUserMode();
+        showToast("저장되었습니다. 이제 모든 기기에서 바로 보입니다.");
+      }
     } catch (err) {
       adminError.textContent = err.message || "저장에 실패했습니다.";
       adminError.hidden = false;
@@ -568,24 +631,48 @@
      Initialization (항상 사용자 모드로 기본 시작)
      ========================================================= */
   async function init() {
-    const saved = await loadContentFromStorage();
-    if (saved) {
-      currentContent = {
-        title: saved.title || CONFIG.defaults.title,
-        imageDataUrl: saved.imageDataUrl || "",
-        imageName: saved.imageName || "",
-        videoUrl: saved.videoUrl || "",
-      };
+    try {
+      const rawSession = window.sessionStorage.getItem(SESSION_KEY);
+      if (rawSession) {
+        const parsed = JSON.parse(rawSession);
+        if (parsed && parsed.id && parsed.pw) {
+          adminSession = parsed;
+        }
+      }
+    } catch (_) {
+      adminSession = null;
     }
+
+    // 우선 기본 화면을 즉시 렌더링해 빈 화면 지연 방지
+    showUserMode();
 
     try {
-      isAdminAuthenticated = window.sessionStorage.getItem(SESSION_KEY) === "1";
-    } catch (_) {
-      isAdminAuthenticated = false;
+      if (IS_LOCAL_FILE) {
+        const saved = await loadFromLocalFallback();
+        if (saved) {
+          currentContent = {
+            title: saved.title || CONFIG.defaults.title,
+            imageUrl: saved.imageUrl || saved.imageDataUrl || "",
+            imageName: saved.imageName || "",
+            videoUrl: saved.videoUrl || "",
+          };
+          renderUserView();
+        }
+      } else {
+        const saved = await fetchCloudContent();
+        if (saved) {
+          currentContent = {
+            title: saved.title || CONFIG.defaults.title,
+            imageUrl: saved.imageUrl || "",
+            imageName: saved.imageName || "",
+            videoUrl: saved.videoUrl || "",
+          };
+          renderUserView();
+        }
+      }
+    } catch (err) {
+      console.error("[예원문자시스템] 콘텐츠 불러오기 오류:", err);
     }
-
-    // 사용자 모드를 기본 화면으로 게시
-    showUserMode();
   }
 
   init();

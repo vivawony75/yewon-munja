@@ -1,0 +1,8 @@
+{
+  "name": "yewon-message-system",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}
